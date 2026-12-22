@@ -32,6 +32,6 @@ A Hong Kong hiking route app covering 253 peaks/places and 254 routes. No instal
 
 ## 技術 · Tech
 
-單一 HTML 檔案，純瀏覽器運行，經 GitHub Pages 發布。
+檔案結構：`index.html` + `assets/style.css` + `assets/app.js` + `assets/images/`，瀏覽器會平行載入，經 GitHub Pages 發布，純瀏覽器運行。
 
-A single HTML file running entirely in the browser, hosted on GitHub Pages.
+File structure: `index.html` + `assets/style.css` + `assets/app.js` + `assets/images/`, loaded in parallel by the browser. Hosted on GitHub Pages, running entirely in the browser.
