@@ -14,6 +14,7 @@ A Hong Kong hiking route app covering 253 peaks/places and 254 routes. No instal
 - 每條路線附 **Google Maps 路線連結**，起點同終點可以互換，路線亦會反方向
 - 路線可以儲存（呢個公開版嘅儲存清單只喺今次開啟有效，可以複製／下載做文字）
 - **中英文介面**切換
+- **字體大小**小／中／大切換，選擇會記住
 
 - Filter by **hiking time** (min/max), **region**, **peak**, **difficulty** (easy / moderate / challenging), **round-trip or one-way**, and **number of suggestions**
 - "Show another batch" for random route suggestions
@@ -21,6 +22,7 @@ A Hong Kong hiking route app covering 253 peaks/places and 254 routes. No instal
 - **Google Maps route link** on every route; start and finish can be swapped, reversing the route
 - Save routes (in this public version the saved list lasts for the session and can be copied/downloaded as text)
 - **Chinese / English** interface toggle
+- **Font size** small / medium / large toggle, remembered
 
 ## 備註 · Notes
 
