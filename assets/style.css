@@ -161,3 +161,33 @@ html[data-font-size="large"]{font-size:19px}
   font-size:.9375rem;font-weight:700;color:var(--dim,var(--muted,#5c6d66))}
 .font-size-control button[aria-pressed="true"]{
   background:var(--accent,var(--teal,#0b7a6e));color:var(--on-accent,#ffffff)}
+
+/* 2026-12-24 improvements */
+.hero-actions{display:flex;gap:.5rem;align-items:center;flex-shrink:0}
+.help-btn{min-height:2.5rem;padding:0 1rem;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.32);color:#fff;font-size:.9rem;font-weight:600;backdrop-filter:blur(6px)}
+.today{margin-top:1rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1rem;box-shadow:var(--shadow)}
+.today h2{margin:0 0 .5rem;font-size:1.15rem}
+.today-grid{display:grid;gap:1rem}
+@media(min-width:768px){.today-grid{grid-template-columns:1fr 1fr}}
+.today-body{margin:0;line-height:1.65;font-size:.95rem}
+.seasonal-item{margin:0 0 .55rem;line-height:1.55}
+.seasonal-item.now{border-left:3px solid var(--signal);padding-left:.6rem}
+.search-sort{margin-bottom:.8rem}
+input[type="search"]{width:100%;border:1px solid var(--border);border-radius:.55rem;background:var(--surface);color:var(--text);padding:.5rem .7rem;font-size:1rem;min-height:2.5rem}
+.elev{margin:.7rem 0;color:var(--accent)}
+.elev-head{margin:0 0 .25rem;font-size:.85rem;font-weight:600;color:var(--dim)}
+.elev svg{width:100%;height:3.2rem;display:block;background:var(--surface-alt);border-radius:.5rem}
+.sun-line{margin:.4rem 0;font-size:.88rem;color:var(--dim);line-height:1.55}
+.compare-wrap{overflow-x:auto}
+.compare-table{border-collapse:collapse;width:100%;min-width:32rem}
+.compare-table th,.compare-table td{border:1px solid var(--border);padding:.5rem .6rem;text-align:left;vertical-align:top;font-size:.92rem}
+.compare-table th{background:var(--surface-alt);white-space:nowrap}
+.note-label{display:block;margin-top:.7rem;font-size:.88rem;color:var(--dim)}
+.note-label textarea{width:100%;margin-top:.35rem;border:1px solid var(--border);border-radius:.55rem;background:var(--surface);color:var(--text);padding:.5rem .7rem;font:inherit}
+dialog{border:1px solid var(--border);border-radius:1rem;background:var(--surface);color:var(--text);max-width:min(42rem,92vw);max-height:86vh;overflow:auto;padding:1.25rem}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.help-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.help-head h2{margin:0}
+#help-body h3{margin:1rem 0 .3rem}
+#help-body p{margin:0;line-height:1.65}
+#copy-text{width:100%;border:1px solid var(--border);border-radius:.55rem;background:var(--surface);color:var(--text);padding:.6rem;font:inherit}

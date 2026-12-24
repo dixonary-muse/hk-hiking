@@ -1063,6 +1063,8 @@ const PEAK_ROUTES = PEAKS.map(
       mountainEn: nameEn,
       mountainKey: key,
       heightM,
+      ascentM,
+      startElevM,
       estimated: true,
       startZh: startNameZh,
       startEn: startNameEn,
@@ -1292,7 +1294,102 @@ Object.assign(STR.en, {
   downloadList: "Download list (.txt)",
   copied: "Saved list copied.",
   copyFailed: "Couldn't copy — please use Download list instead.",
+
   filtersLabel: "Filters",
+});
+
+/* 2026-12-24 improvements (GitHub + in-Muse versions only; the Muse
+   public version is intentionally untouched): help guide, peak search,
+   sorting, remembered settings, elevation profile, transit links,
+   sunrise/sunset + latest start, HKO weather snapshot, share/copy,
+   GPX export, saved favourites/notes/export/import, route comparison,
+   seasonal highlights, and (GitHub only) PWA install/offline. */
+Object.assign(STR.zh, {
+  help: "使用說明", helpTitle: "使用說明", close: "關閉",
+  search: "搜尋山峰／路線（中英文）", searchPh: "例如：大帽山 / Tai Mo Shan",
+  sort: "排序", sortRec: "推介排序", sortTimeAsc: "行山需時（短至長）",
+  sortTimeDesc: "行山需時（長至短）", sortDist: "距離（短至長）",
+  sortDiff: "難度（易至難）", sortHeight: "山峰高度（高至低）",
+  settingsNote: "設定（語言、字體、篩選、排序）同儲存清單會記喺呢部裝置嘅瀏覽器，唔會上傳。",
+  weatherTitle: "今日天氣", seasonalTitle: "季節推介",
+  weatherLoading: "載入天文台天氣中…",
+  weatherFail: "而家載入唔到天文台天氣，請撳下面連結去天文台查看，出發前務必查警告。",
+  weatherSource: (t) => `資料：香港天文台開放數據${t ? `，更新時間 ${t}` : ""}。`,
+  weatherLink: "香港天文台",
+  warnings: "現時警告", noWarnings: "現時冇天氣警告生效（以天文台公布為準）。",
+  sunrise: "日出", sunset: "日落",
+  latestStart: (t) => `最遲建議出發 ${t}（預留日落前 30 分鐘完成）`,
+  peakHeight: "山峰高度", ascent: "總爬升", descent: "總下降", elevProfile: "高度剖面（估計示意）",
+  transitStart: "公共交通去起點", transitEnd: "公共交通去終點",
+  transitNote: "交通連結會開 Google Maps 公共交通路線去固定起點／終點，唔會改路線起點。",
+  shareCopy: "分享／複製路線", gpx: "下載 GPX",
+  gpxNote: "GPX 只含起點／途經／終點座標，唔係完整山徑軌跡。",
+  copiedRoute: "已複製路線摘要。",
+  copyManual: "複製唔到，請長按下面文字手動複製。",
+  compare: "加入比較", compareRemove: "移出比較", compareTitle: "比較路線",
+  compareClear: "清除比較", compareFull: "最多比較 3 條路線，請先移出一條。",
+  compareHint: "喺路線卡撳「加入比較」，最多揀 3 條並排比較。",
+  favourite: "最愛（置頂）", notePh: "加備註（例如：同邊個去、泊車位）",
+  exportJson: "匯出儲存清單 (JSON)", importJson: "匯入儲存清單",
+  imported: (n) => `已匯入 ${n} 條儲存路線。`,
+  importFail: "匯入失敗：檔案唔係有效嘅儲存清單 JSON。",
+  savedNote: "儲存清單、最愛同備註會記喺呢部裝置嘅瀏覽器；換裝置前請用「匯出儲存清單」備份。",
+  seasonalNow: "而家合適", seasonal: [
+    { months: [12, 1], zh: "大棠紅葉（約12月至1月）", en: "Tai Tong red leaves (about Dec–Jan)", descZh: "元朗大棠楓香林紅葉季，留意漁護署紅葉指數同特別交通安排。", descEn: "Sweet-gum red leaves at Tai Tong, Yuen Long — check the AFCD red-leaf index and special transport." },
+    { months: [2, 3, 4], zh: "春花（約2月至4月）", en: "Spring flowers (about Feb–Apr)", descZh: "吊鐘花、杜鵑等春季開花，山徑較潮濕，著防滑鞋。", descEn: "Chinese New Year flowers and azaleas bloom; trails can be damp, wear grippy shoes." },
+    { months: [5, 6, 7, 8, 9], zh: "夏日溪澗與泳灘（約5月至9月）", en: "Summer streams and beaches (about May–Sep)", descZh: "揀短線、近泳灘或有樹蔭路線，避開正午，帶足水同留意酷熱／雷暴警告。", descEn: "Pick short, shaded or beach-finish routes, avoid midday, carry water and watch heat/thunderstorm warnings." },
+    { months: [10, 11], zh: "秋高氣爽（約10月至11月）", en: "Clear autumn hiking (about Oct–Nov)", descZh: "天氣較乾爽，適合長線同山脊路線；留意火災危險警告。", descEn: "Drier, clearer weather suits long and ridge routes; watch the fire danger warning." },
+  ],
+  helpSections: [
+    ["篩選", "用最少／最多行山時間、地區、難度（易行／普通／挑戰）、是否來回路線、廁所同建議數量篩選；亦可以直接搜尋山峰名（中英文都得），再用排序按需時、距離、難度或高度排。"],
+    ["起點、終點同互換", "每條路線起點係固定登山口／巴士站／碼頭，唔會用你目前位置；終點一定落返山，唔會喺山頂完。撳「互換起點／終點」可以反轉方向，Google Maps 路徑、途經次序同儲存清單都會跟住反轉；來回／環線起終點相同，互換後路徑不變。"],
+    ["兩個時間", "「行山需時」計埋爬升同路況，篩選用呢個；「Google Maps 步行」係地圖平路步速估計，會短好多，同 Google Maps 顯示相若。預算時間以行山需時為準。"],
+    ["廁所標記", "按食環署同 OpenStreetMap 資料，1 公里內有已知公廁會標「有廁所」連名稱距離；「未有已知廁所」只代表資料入面附近冇記錄，唔保證現場冇。"],
+    ["儲存、最愛同備註", "撳「儲存」加入清單；清單入面可以標最愛置頂、加備註、匯出／匯入 JSON 備份。GitHub 版清單記喺呢部裝置瀏覽器。"],
+    ["比較、分享同 GPX", "最多揀 3 條路線並排比較需時、距離、爬升、難度同廁所。每張卡可以分享／複製中英文摘要連 Google Maps 連結，亦可以下載 GPX（只含起點／途經／終點，唔係完整軌跡）。"],
+    ["天氣、日出日落同安全", "天氣來自香港天文台開放數據並標明更新時間；卡上最遲建議出發時間按今日日落減需時再預留 30 分鐘。出發前查警告、帶足水；緊急致電 999 並報最近標距柱編號。"],
+  ],
+});
+Object.assign(STR.en, {
+  help: "Help", helpTitle: "Help / 使用說明", close: "Close",
+  search: "Search peak / route (Chinese or English)", searchPh: "e.g. Tai Mo Shan / 大帽山",
+  sort: "Sort by", sortRec: "Recommended", sortTimeAsc: "Hiking time (shortest first)",
+  sortTimeDesc: "Hiking time (longest first)", sortDist: "Distance (shortest first)",
+  sortDiff: "Difficulty (easiest first)", sortHeight: "Peak height (highest first)",
+  settingsNote: "Settings (language, font size, filters, sort) and your saved list are remembered in this device's browser only — nothing is uploaded.",
+  weatherTitle: "Today's weather", seasonalTitle: "Seasonal highlights",
+  weatherLoading: "Loading Hong Kong Observatory weather…",
+  weatherFail: "Couldn't load Observatory weather right now — use the link below and always check warnings before you go.",
+  weatherSource: (t) => `Source: Hong Kong Observatory open data${t ? `, updated ${t}` : ""}.`,
+  weatherLink: "Hong Kong Observatory",
+  warnings: "Warnings in force", noWarnings: "No weather warnings in force (per the Observatory).",
+  sunrise: "Sunrise", sunset: "Sunset",
+  latestStart: (t) => `Latest sensible start ${t} (finishing 30 min before sunset)`,
+  peakHeight: "Peak height", ascent: "Total ascent", descent: "Total descent", elevProfile: "Elevation profile (estimated schematic)",
+  transitStart: "Transit to start", transitEnd: "Transit to finish",
+  transitNote: "Transit links open Google Maps public-transport directions to the fixed start/finish; they never change the route's start point.",
+  shareCopy: "Share / copy route", gpx: "Download GPX",
+  gpxNote: "The GPX contains start / via / finish points only, not a full trail track.",
+  copiedRoute: "Route summary copied.",
+  copyManual: "Copy didn't work — long-press the text below to copy it manually.",
+  compare: "Add to compare", compareRemove: "Remove from compare", compareTitle: "Compare routes",
+  compareClear: "Clear comparison", compareFull: "You can compare up to 3 routes — remove one first.",
+  compareHint: "Tap “Add to compare” on route cards to compare up to 3 routes side by side.",
+  favourite: "Favourite (pinned first)", notePh: "Add a note (e.g. who with, parking)",
+  exportJson: "Export saved list (JSON)", importJson: "Import saved list",
+  imported: (n) => `Imported ${n} saved route(s).`,
+  importFail: "Import failed: that file is not a valid saved-list JSON.",
+  savedNote: "Your saved list, favourites and notes are kept in this device's browser; export a JSON backup before changing devices.",
+  seasonalNow: "Good now", seasonal: STR.zh.seasonal,
+  helpSections: [
+    ["Filters", "Filter by minimum/maximum hiking time, region, difficulty (Easy / Moderate / Hard), round-trip or one-way, toilets and number of suggestions — or search a peak name in Chinese or English, then sort by time, distance, difficulty or height."],
+    ["Start, finish and swapping", "Every route starts at a fixed trailhead / bus stop / pier, never your current location, and finishes back down the mountain, never at the summit. “Swap start / finish” reverses the direction — the Google Maps route, via order and saved list reverse with it; round-trip/loop routes start and finish at the same place, so their route is unchanged."],
+    ["The two times", "“Hiking time” allows for climb and trail conditions and drives the time filter. “Google Maps walking” is the flat-pace map estimate, much shorter, similar to what Google Maps shows. Budget by hiking time."],
+    ["Toilet marker", "From FEHD and OpenStreetMap data: a known public toilet within 1 km is marked “Toilet nearby” with name and distance. “No known toilet” only means none is recorded nearby in the data."],
+    ["Saved routes, favourites, notes", "Tap Save to add a route; in the saved list you can pin favourites first, add notes, and export/import a JSON backup. On the GitHub version the list lives in this device's browser."],
+    ["Compare, share and GPX", "Compare up to 3 routes side by side (time, distance, ascent, difficulty, toilets). Each card can share/copy a bilingual summary with its Google Maps link, or download a GPX (start / via / finish points only, not a full track)."],
+    ["Weather, daylight and safety", "Weather comes from Hong Kong Observatory open data with its update time shown; each card's latest sensible start is today's sunset minus the hiking time and a 30-minute buffer. Check warnings, carry water; in an emergency call 999 and quote the nearest distance-post number."],
+  ],
 });
 
 const ICONS = {
@@ -1325,8 +1422,12 @@ const state = {
   difficulty: "all",
   toiletOnly: false,
   shuffleSeed: 0,
-  savedIds: [], // route ids, in save order; this session only
+  savedIds: [], // route ids, in save order; remembered on this device
   swappedIds: [], // route ids whose start/finish are swapped
+  search: "",
+  sort: "recommended",
+  compareIds: [],
+  savedMeta: {}, // id -> {fav: boolean, note: string}
 };
 
 const $ = (id) => document.getElementById(id);
@@ -1432,6 +1533,7 @@ function toggleSwap(id, containerId) {
   const i = state.swappedIds.indexOf(id);
   if (i >= 0) state.swappedIds.splice(i, 1);
   else state.swappedIds.push(id);
+  saveSettings();
   hideNotice();
   renderResults();
   renderSaved();
@@ -1460,6 +1562,278 @@ function mountainsPool() {
   );
 }
 
+
+/* ---- 2026-12-24 feature helpers ---- */
+const SETTINGS_KEY = "hk-hiking-settings-v1";
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.lang === "zh" || d.lang === "en") state.lang = d.lang;
+    for (const k of ["minMin","maxMin","count"]) if (Number.isFinite(d[k])) state[k] = d[k];
+    for (const k of ["region","mountain","roundTrip","difficulty","sort","search"])
+      if (typeof d[k] === "string") state[k] = d[k];
+    if (typeof d.toiletOnly === "boolean") state.toiletOnly = d.toiletOnly;
+    if (Array.isArray(d.savedIds)) state.savedIds = d.savedIds.filter((id) => ROUTES.some((r) => r.id === id));
+    if (Array.isArray(d.swappedIds)) state.swappedIds = d.swappedIds.filter((id) => ROUTES.some((r) => r.id === id));
+    if (Array.isArray(d.compareIds)) state.compareIds = d.compareIds.filter((id) => ROUTES.some((r) => r.id === id)).slice(0, 3);
+    if (d.savedMeta && typeof d.savedMeta === "object") state.savedMeta = d.savedMeta;
+  } catch (e) { /* private mode etc: run session-only */ }
+}
+function saveSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      lang: state.lang, minMin: state.minMin, maxMin: state.maxMin,
+      region: state.region, mountain: state.mountain, count: state.count,
+      roundTrip: state.roundTrip, difficulty: state.difficulty,
+      toiletOnly: state.toiletOnly, sort: state.sort, search: state.search,
+      savedIds: state.savedIds, swappedIds: state.swappedIds,
+      compareIds: state.compareIds, savedMeta: state.savedMeta,
+    }));
+  } catch (e) { /* ignore */ }
+}
+
+/* Estimated elevation profile. Peak routes use the verified summit
+   height and trailhead elevation from the catalogue; curated routes
+   estimate ascent/descent from summit height. Always labelled as an
+   estimated schematic in the UI — it is not a surveyed track. */
+function routeElevation(route) {
+  const h = route.heightM || 0;
+  let ascent, descent, startE, endE;
+  if (Number.isFinite(route.ascentM)) {
+    ascent = route.ascentM; descent = route.ascentM;
+    startE = route.startElevM || 0; endE = startE;
+  } else {
+    ascent = Math.round(h * 0.85);
+    descent = isRoundTrip(route) ? ascent : Math.round(h * 0.75);
+    startE = Math.max(0, h - ascent);
+    endE = Math.max(0, h - descent);
+  }
+  const pts = isRoundTrip(route)
+    ? [[0, startE], [0.3, startE + ascent * 0.55], [0.5, h], [0.7, startE + ascent * 0.55], [1, endE]]
+    : [[0, startE], [0.35, startE + ascent * 0.6], [0.6, h], [0.82, endE + descent * 0.35], [1, endE]];
+  return { ascent, descent, pts, maxE: Math.max(h, startE, endE, 1) };
+}
+function elevationSvg(route, lang) {
+  const t = STR[lang];
+  const { ascent, descent, pts, maxE } = routeElevation(route);
+  const W = 320, H = 72, pad = 6;
+  const xy = pts.map(([f, e]) =>
+    `${(pad + f * (W - pad * 2)).toFixed(1)},${(H - pad - (e / maxE) * (H - pad * 2)).toFixed(1)}`).join(" ");
+  return `<div class="elev">
+    <p class="elev-head">${esc(t.elevProfile)} · ${esc(t.ascent)} ${esc(t.approx)} ${ascent} m · ${esc(t.descent)} ${esc(t.approx)} ${descent} m</p>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.elevProfile)}" preserveAspectRatio="none">
+      <polyline points="${xy}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+    </svg></div>`;
+}
+
+/* Sunrise/sunset for Hong Kong (22.32N, 114.17E), NOAA approximation,
+   computed on-device for today; labelled approximate in the UI. */
+function sunTimes(date) {
+  const lat = 22.32, lon = 114.17, tz = 8;
+  const start = new Date(date.getFullYear(), 0, 0);
+  const doy = Math.floor((date - start) / 86400000);
+  const rad = Math.PI / 180;
+  const gamma = (2 * Math.PI / 365) * (doy - 1 + 0.5);
+  const eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+    - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+  const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+    - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+    - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+  const cosHa = (Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl)))
+    - Math.tan(lat * rad) * Math.tan(decl);
+  const ha = Math.acos(Math.min(1, Math.max(-1, cosHa))) / rad;
+  const sunriseMin = 720 - 4 * (lon + ha) - eqtime + tz * 60;
+  const sunsetMin = 720 - 4 * (lon - ha) - eqtime + tz * 60;
+  const fmt = (m) => {
+    const total = Math.round(m);
+    const hh = Math.floor(total / 60), mm = total % 60;
+    return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  };
+  return { sunrise: fmt(sunriseMin), sunset: fmt(sunsetMin), sunsetMin };
+}
+const SUN = sunTimes(new Date());
+function latestStart(route) {
+  const m = SUN.sunsetMin - route.durationMin - 30;
+  if (m < 0) return null;
+  const total = Math.round(m);
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function transitUrl(coord) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${coord[0]},${coord[1]}&travelmode=transit`;
+}
+
+function routeSummaryText(route) {
+  const r = orientedRoute(route);
+  const lines = [];
+  for (const lang of ["zh", "en"]) {
+    const t = STR[lang];
+    lines.push(lang === "zh" ? route.nameZh : route.nameEn);
+    lines.push(`${regionLabel(route.region, lang)} · ${t.difficulty[route.difficulty]} · ${routeTypeLabel(route, lang)}`);
+    lines.push(`${t.hikingTime} ${t.approx} ${t.duration(route.durationMin)} · ${t.trailDistance} ${t.distance(route.distanceKm)} · ${t.ascent} ${t.approx} ${routeElevation(route).ascent} m`);
+    lines.push(`${t.start}：${lang === "zh" ? r.startZh : r.startEn}`);
+    if (r.viaZh || r.viaEn) lines.push(`${t.via}：${lang === "zh" ? r.viaZh : r.viaEn}`);
+    lines.push(`${t.end}：${lang === "zh" ? r.endZh : r.endEn}`);
+    lines.push(toiletText(r, lang));
+    lines.push("");
+  }
+  lines.push(`Google Maps: ${mapsUrl(r)}`);
+  return lines.join("\n");
+}
+
+function showCopyFallback(text) {
+  const t = STR[state.lang];
+  $("copy-title").textContent = t.shareCopy;
+  $("copy-hint").textContent = t.copyManual;
+  $("copy-text").value = text;
+  const d = $("copy-dialog");
+  if (typeof d.showModal === "function") d.showModal();
+  $("copy-text").select();
+}
+async function copyTextWithFallback(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showNotice(okMsg);
+    return true;
+  } catch (e) {
+    showCopyFallback(text);
+    return false;
+  }
+}
+async function shareRoute(id) {
+  const route = ROUTES.find((r) => r.id === id);
+  if (!route) return;
+  const text = routeSummaryText(route);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: state.lang === "zh" ? route.nameZh : route.nameEn, text });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  await copyTextWithFallback(text, STR[state.lang].copiedRoute);
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function downloadGpx(id) {
+  const route = ROUTES.find((r) => r.id === id);
+  if (!route) return;
+  const r = orientedRoute(route);
+  const pts = [
+    { c: r.startCoord, n: r.startEn || r.startZh },
+    ...(r.waypointCoords || []).map((c, i) => ({ c, n: `Via ${i + 1}` })),
+    { c: r.endCoord, n: r.endEn || r.endZh },
+  ];
+  const wpts = pts.map((p) =>
+    `  <wpt lat="${p.c[0]}" lon="${p.c[1]}"><name>${esc(p.n)}</name></wpt>`).join("\n");
+  const trkpts = pts.map((p) =>
+    `      <trkpt lat="${p.c[0]}" lon="${p.c[1]}"></trkpt>`).join("\n");
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Hong Kong Hiking Routes" xmlns="http://www.topografix.com/GPX/1/1">\n  <metadata><name>${esc(route.nameEn)}</name><desc>Start / via / finish points only — not a full trail track. ${esc(mapsUrl(r))}</desc></metadata>\n${wpts}\n  <trk><name>${esc(route.nameEn)}</name><trkseg>\n${trkpts}\n    </trkseg></trk>\n</gpx>\n`;
+  downloadBlob(new Blob([gpx], { type: "application/gpx+xml" }), `${route.id}.gpx`);
+  showNotice(STR[state.lang].gpxNote);
+}
+function toggleCompare(id) {
+  const i = state.compareIds.indexOf(id);
+  if (i >= 0) state.compareIds.splice(i, 1);
+  else if (state.compareIds.length >= 3) { showNotice(STR[state.lang].compareFull); return; }
+  else state.compareIds.push(id);
+  hideNotice();
+  saveSettings();
+  renderResults();
+  renderCompare();
+}
+function renderCompare() {
+  const t = STR[state.lang];
+  const lang = state.lang;
+  const list = state.compareIds.map((id) => ROUTES.find((r) => r.id === id)).filter(Boolean);
+  $("compare-section").hidden = !list.length;
+  $("compare-title").textContent = t.compareTitle;
+  $("compare-clear").textContent = t.compareClear;
+  if (!list.length) { $("compare-body").innerHTML = ""; return; }
+  const rows = [
+    ["", list.map((r) => `<strong>${esc(lang === "zh" ? r.nameZh : r.nameEn)}</strong>`)],
+    [t.hikingTime, list.map((r) => `${esc(t.approx)} ${esc(t.duration(r.durationMin))}`)],
+    [t.trailDistance, list.map((r) => esc(t.distance(r.distanceKm)))],
+    [t.ascent, list.map((r) => `${esc(t.approx)} ${routeElevation(r).ascent} m`)],
+    [t.descent, list.map((r) => `${esc(t.approx)} ${routeElevation(r).descent} m`)],
+    [t.difficultyFilter, list.map((r) => esc(t.difficulty[r.difficulty]))],
+    [t.peakHeight, list.map((r) => r.heightM ? `${r.heightM} m` : "—")],
+    [t.toiletFilter, list.map((r) => esc(hasToilet(r) ? t.toiletYes : t.toiletNo))],
+    [t.start, list.map((r) => esc(lang === "zh" ? orientedRoute(r).startZh : orientedRoute(r).startEn))],
+    [t.end, list.map((r) => esc(lang === "zh" ? orientedRoute(r).endZh : orientedRoute(r).endEn))],
+    ["Google Maps", list.map((r) => `<a class="src-link" href="${esc(mapsUrl(orientedRoute(r)))}" target="_blank" rel="noreferrer">${esc(t.maps)}${ICONS.external}</a>`)],
+  ];
+  $("compare-body").innerHTML =
+    `<p class="note">${esc(t.compareHint)}</p><table class="compare-table"><tbody>` +
+    rows.map(([label, cells]) =>
+      `<tr><th>${esc(label)}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("") +
+    "</tbody></table>";
+}
+
+/* Weather snapshot: Hong Kong Observatory open data (flw + warnsum).
+   Never faked — on failure we say so and link to the Observatory. */
+let weatherCache = {};
+async function renderWeather() {
+  const t = STR[state.lang];
+  const lang = state.lang;
+  $("weather-title").textContent = t.weatherTitle;
+  $("seasonal-title").textContent = t.seasonalTitle;
+  const month = new Date().getMonth() + 1;
+  $("seasonal-body").innerHTML = t.seasonal.map((item) => {
+    const now = item.months.includes(month);
+    return `<p class="seasonal-item${now ? " now" : ""}"><strong>${esc(lang === "zh" ? item.zh : item.en)}</strong>` +
+      (now ? ` <span class="type-pill">${esc(t.seasonalNow)}</span>` : "") +
+      `<br><span>${esc(lang === "zh" ? item.descZh : item.descEn)}</span></p>`;
+  }).join("") +
+    `<p class="note">${esc(t.sunrise)} ${SUN.sunrise} · ${esc(t.sunset)} ${SUN.sunset} (${esc(t.approx)})</p>`;
+  const body = $("weather-body"), meta = $("weather-meta");
+  const link = ` <a class="src-link" href="https://www.weather.gov.hk/" target="_blank" rel="noreferrer">${esc(t.weatherLink)}${ICONS.external}</a>`;
+  if (weatherCache[lang]) {
+    body.innerHTML = weatherCache[lang].body;
+    meta.innerHTML = weatherCache[lang].meta + link;
+    return;
+  }
+  body.textContent = t.weatherLoading;
+  meta.innerHTML = link;
+  try {
+    const apiLang = lang === "zh" ? "tc" : "en";
+    const base = "https://data.weather.gov.hk/weatherAPI/opendata/weather.php";
+    const [flwRes, warnRes] = await Promise.all([
+      fetch(`${base}?dataType=flw&lang=${apiLang}`),
+      fetch(`${base}?dataType=warnsum&lang=${apiLang}`),
+    ]);
+    if (!flwRes.ok) throw new Error("flw " + flwRes.status);
+    const flw = await flwRes.json();
+    const warn = warnRes.ok ? await warnRes.json() : {};
+    const warnNames = Object.values(warn || {})
+      .map((w) => w && w.name).filter(Boolean);
+    const parts = [];
+    if (flw.forecastPeriod || flw.forecastDesc)
+      parts.push(`<strong>${esc(flw.forecastPeriod || "")}</strong> ${esc(flw.forecastDesc || "")}`);
+    if (flw.fireDangerWarning) parts.push(esc(flw.fireDangerWarning));
+    if (flw.tcInfo) parts.push(esc(flw.tcInfo));
+    parts.push(warnNames.length
+      ? `<strong>${esc(t.warnings)}：${esc(warnNames.join(lang === "zh" ? "、" : ", "))}</strong>`
+      : esc(t.noWarnings));
+    const bodyHtml = parts.filter(Boolean).join("<br>");
+    const metaHtml = esc(t.weatherSource(flw.updateTime
+      ? new Date(flw.updateTime).toLocaleString(lang === "zh" ? "zh-HK" : "en-HK")
+      : ""));
+    weatherCache[lang] = { body: bodyHtml, meta: metaHtml };
+    if (state.lang === lang) { body.innerHTML = bodyHtml; meta.innerHTML = metaHtml + link; }
+  } catch (e) {
+    if (state.lang === lang) { body.textContent = t.weatherFail; meta.innerHTML = link; }
+  }
+}
+
 function matchedRoutes() {
   const filtered = ROUTES.filter((r) => {
     if (r.durationMin < state.minMin) return false;
@@ -1469,8 +1843,25 @@ function matchedRoutes() {
     if (!matchesRoundTrip(r, state.roundTrip)) return false;
     if (!matchesDifficulty(r, state.difficulty)) return false;
     if (state.toiletOnly && !hasToilet(r)) return false;
+    if (state.search) {
+      const q = state.search.trim().toLowerCase();
+      const hay = [r.nameZh, r.nameEn, r.mountainZh, r.mountainEn, r.startZh, r.startEn, r.endZh, r.endEn]
+        .join(" ").toLowerCase();
+      if (q && !hay.includes(q)) return false;
+    }
     return true;
   });
+  if (state.sort !== "recommended" && state.shuffleSeed === 0) {
+    const diffRank = { easy: 0, moderate: 1, hard: 2 };
+    const by = {
+      "time-asc": (a, b) => a.durationMin - b.durationMin,
+      "time-desc": (a, b) => b.durationMin - a.durationMin,
+      "distance": (a, b) => a.distanceKm - b.distanceKm,
+      "difficulty": (a, b) => diffRank[a.difficulty] - diffRank[b.difficulty] || a.durationMin - b.durationMin,
+      "height": (a, b) => (b.heightM || 0) - (a.heightM || 0),
+    }[state.sort];
+    if (by) return [...filtered].sort(by);
+  }
   if (state.shuffleSeed > 0) {
     let s = state.shuffleSeed * 2654435761;
     const rand = () => {
@@ -1526,6 +1917,18 @@ function renderFilters() {
   $("roundtrip-label").innerHTML = ICONS.repeat + esc(t.roundTripFilter);
   $("toilet-label").innerHTML = ICONS.toilet + esc(t.toiletFilter);
   $("filters").setAttribute("aria-label", t.filtersLabel);
+  $("label-search").innerHTML = ICONS.mountain + esc(t.search);
+  $("peak-search").placeholder = t.searchPh;
+  if ($("peak-search").value !== state.search) $("peak-search").value = state.search;
+  $("peak-list").innerHTML = mountainsPool().map((m) =>
+    `<option value="${esc(lang === "zh" ? m.zh : m.en)}">${esc(lang === "zh" ? m.en : m.zh)}</option>`).join("");
+  $("label-sort").innerHTML = ICONS.gauge + esc(t.sort);
+  $("sort").innerHTML = [
+    ["recommended", t.sortRec], ["time-asc", t.sortTimeAsc], ["time-desc", t.sortTimeDesc],
+    ["distance", t.sortDist], ["difficulty", t.sortDiff], ["height", t.sortHeight],
+  ].map(([v, label]) => `<option value="${v}">${esc(label)}</option>`).join("");
+  $("sort").value = state.sort;
+  $("settings-note").textContent = t.settingsNote;
 
   const timeOpts = TIME_OPTIONS.map(
     (v) => `<option value="${v}">${v === 0 ? esc(t.noLimit) : esc(t.duration(v))}</option>`,
@@ -1648,6 +2051,8 @@ function cardHtml(route) {
         <p><span class="sdot end" aria-hidden="true"></span><span><span class="slabel">${esc(t.end)}：</span>${esc(both(r.endZh, r.endEn))}</span></p>
       </div>
       <p class="toilet-line"><span class="${toiletYes ? "yes" : "no"}">${ICONS.toilet}</span><span>${esc(toiletText(r, lang))}</span></p>
+      ${elevationSvg(route, lang)}
+      <p class="sun-line">${esc(t.sunrise)} ${SUN.sunrise} · ${esc(t.sunset)} ${SUN.sunset}${latestStart(route) ? ` · ${esc(t.latestStart(latestStart(route)))}` : ""}</p>
       <p class="desc">${esc(lang === "zh" ? route.descZh : route.descEn)}</p>
       ${swapped ? `<p class="swap-note">${esc(isRoundTrip(route) ? t.swappedRoundTripNote : t.swappedNote)}</p>` : ""}
       <div class="actions">
@@ -1661,6 +2066,14 @@ function cardHtml(route) {
            ${ICONS.swap}${esc(swapped ? t.swapRestore : t.swap)}</button>
         ${source}
       </div>
+      <div class="actions">
+        <a class="btn" href="${esc(transitUrl(r.startCoord))}" target="_blank" rel="noreferrer">${esc(t.transitStart)}</a>
+        <a class="btn" href="${esc(transitUrl(r.endCoord))}" target="_blank" rel="noreferrer">${esc(t.transitEnd)}</a>
+        <button type="button" class="btn${state.compareIds.includes(route.id) ? " swap-active" : ""}" data-compare="${esc(route.id)}" aria-pressed="${state.compareIds.includes(route.id)}">${esc(state.compareIds.includes(route.id) ? t.compareRemove : t.compare)}</button>
+        <button type="button" class="btn" data-share="${esc(route.id)}">${esc(t.shareCopy)}</button>
+        <button type="button" class="btn" data-gpx="${esc(route.id)}">${esc(t.gpx)}</button>
+      </div>
+      <p class="note">${esc(t.transitNote)} ${esc(t.gpxNote)}</p>
     </div>
   </article>`;
 }
@@ -1680,12 +2093,23 @@ function renderResults() {
   $("cards").querySelectorAll("[data-swap]").forEach((btn) => {
     btn.addEventListener("click", () => toggleSwap(btn.getAttribute("data-swap"), "cards"));
   });
+  $("cards").querySelectorAll("[data-compare]").forEach((btn) => {
+    btn.addEventListener("click", () => toggleCompare(btn.getAttribute("data-compare")));
+  });
+  $("cards").querySelectorAll("[data-share]").forEach((btn) => {
+    btn.addEventListener("click", () => shareRoute(btn.getAttribute("data-share")));
+  });
+  $("cards").querySelectorAll("[data-gpx]").forEach((btn) => {
+    btn.addEventListener("click", () => downloadGpx(btn.getAttribute("data-gpx")));
+  });
 }
 
 function savedRoutes() {
   return state.savedIds
     .map((id) => ROUTES.find((r) => r.id === id))
-    .filter(Boolean);
+    .filter(Boolean)
+    .sort((a, b) =>
+      Number(Boolean(state.savedMeta[b.id]?.fav)) - Number(Boolean(state.savedMeta[a.id]?.fav)));
 }
 
 function renderSaved() {
@@ -1739,7 +2163,13 @@ function renderSaved() {
                  ${ICONS.swap}${esc(swapped ? t.swapRestore : t.swap)}</button>
               <button type="button" class="btn" data-remove="${esc(s.id)}"
                  aria-label="${esc(t.remove)}：${esc(name)}">${ICONS.trash}${esc(t.remove)}</button>
+              <button type="button" class="btn${state.savedMeta[s.id]?.fav ? " saved" : ""}" data-fav="${esc(s.id)}" aria-pressed="${Boolean(state.savedMeta[s.id]?.fav)}">${state.savedMeta[s.id]?.fav ? "★" : "☆"} ${esc(t.favourite)}</button>
+              <button type="button" class="btn" data-share="${esc(s.id)}">${esc(t.shareCopy)}</button>
+              <button type="button" class="btn" data-gpx="${esc(s.id)}">${esc(t.gpx)}</button>
             </div>
+            <label class="note-label"><span>${esc(t.notePh)}</span>
+              <textarea data-note="${esc(s.id)}" rows="2" placeholder="${esc(t.notePh)}">${esc(state.savedMeta[s.id]?.note || "")}</textarea>
+            </label>
           </li>`;
         })
         .join("") +
@@ -1750,16 +2180,42 @@ function renderSaved() {
     $("saved-body").querySelectorAll("[data-swap]").forEach((btn) => {
       btn.addEventListener("click", () => toggleSwap(btn.getAttribute("data-swap"), "saved-body"));
     });
+    $("saved-body").querySelectorAll("[data-fav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-fav");
+        state.savedMeta[id] = { ...(state.savedMeta[id] || {}), fav: !state.savedMeta[id]?.fav };
+        saveSettings(); renderSaved();
+      });
+    });
+    $("saved-body").querySelectorAll("[data-note]").forEach((ta) => {
+      ta.addEventListener("change", () => {
+        const id = ta.getAttribute("data-note");
+        state.savedMeta[id] = { ...(state.savedMeta[id] || {}), note: ta.value };
+        saveSettings(); showNotice(STR[state.lang].saved);
+      });
+    });
+    $("saved-body").querySelectorAll("[data-share]").forEach((btn) => {
+      btn.addEventListener("click", () => shareRoute(btn.getAttribute("data-share")));
+    });
+    $("saved-body").querySelectorAll("[data-gpx]").forEach((btn) => {
+      btn.addEventListener("click", () => downloadGpx(btn.getAttribute("data-gpx")));
+    });
   }
-  $("export-row").hidden = !list.length;
+  $("export-row").hidden = false;
   $("copy-btn").textContent = t.copyList;
+  $("copy-btn").disabled = !list.length;
   $("download-btn").textContent = t.downloadList;
+  $("download-btn").disabled = !list.length;
+  $("export-json-btn").textContent = t.exportJson;
+  $("export-json-btn").disabled = !list.length;
+  $("import-json-btn").textContent = t.importJson;
 }
 
 function toggleSave(id) {
   const i = state.savedIds.indexOf(id);
   if (i >= 0) state.savedIds.splice(i, 1);
   else state.savedIds.push(id);
+  saveSettings();
   hideNotice();
   renderResults();
   renderSaved();
@@ -1783,6 +2239,7 @@ function savedListText() {
     if (r.viaZh || r.viaEn) lines.push(`   ${t.via}：${lang === "zh" ? r.viaZh : r.viaEn}`);
     lines.push(`   ${t.end}：${lang === "zh" ? r.endZh : r.endEn}`);
     lines.push(`   ${toiletText(r, lang)}`);
+    if (state.savedMeta[s.id]?.note) lines.push(`   ${state.savedMeta[s.id].note}`);
     lines.push(`   ${lang === "zh" ? s.descZh : s.descEn}`);
     lines.push(`   ${t.maps}：${mapsUrl(r)}`);
     lines.push("");
@@ -1811,13 +2268,22 @@ function renderChrome() {
   $("lang-en").setAttribute("aria-pressed", String(lang === "en"));
   $("footer-text").textContent = t.footer;
   $("footer-source").innerHTML = esc(t.footerSource) + ICONS.external;
+  $("help-btn").textContent = t.help;
+  $("help-title").textContent = t.helpTitle;
+  $("help-close").textContent = t.close;
+  $("copy-close").textContent = t.close;
+  $("help-body").innerHTML = t.helpSections.map(([h, b]) =>
+    `<h3>${esc(h)}</h3><p>${esc(b)}</p>`).join("");
 }
 
 function render() {
+  saveSettings();
   renderChrome();
   renderFilters();
   renderResults();
+  renderCompare();
   renderSaved();
+  renderWeather();
 }
 
 $("lang-zh").addEventListener("click", () => { state.lang = "zh"; render(); });
@@ -1841,6 +2307,52 @@ $("count").addEventListener("change", (e) => {
 $("shuffle-btn").addEventListener("click", () => {
   state.shuffleSeed += 1; renderResults();
 });
+$("peak-search").addEventListener("input", (e) => {
+  state.search = e.target.value; state.shuffleSeed = 0;
+  saveSettings(); renderResults();
+});
+$("sort").addEventListener("change", (e) => {
+  state.sort = e.target.value; state.shuffleSeed = 0; render();
+});
+$("help-btn").addEventListener("click", () => {
+  const d = $("help-dialog");
+  if (typeof d.showModal === "function") d.showModal();
+});
+$("help-close").addEventListener("click", () => $("help-dialog").close());
+$("copy-close").addEventListener("click", () => $("copy-dialog").close());
+$("compare-clear").addEventListener("click", () => {
+  state.compareIds = []; saveSettings(); renderResults(); renderCompare();
+});
+$("export-json-btn").addEventListener("click", () => {
+  const data = {
+    app: "hk-hiking", version: 1, exportedAt: new Date().toISOString(),
+    savedIds: state.savedIds, swappedIds: state.swappedIds, savedMeta: state.savedMeta,
+  };
+  downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+    state.lang === "zh" ? "香港行山路線-儲存清單.json" : "hong-kong-hiking-saved-routes.json");
+});
+$("import-json-btn").addEventListener("click", () => $("import-file").click());
+$("import-file").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const ids = Array.isArray(data.savedIds) ? data.savedIds : null;
+    if (!ids) throw new Error("bad format");
+    const valid = ids.filter((id) => ROUTES.some((r) => r.id === id));
+    state.savedIds = [...new Set([...state.savedIds, ...valid])];
+    if (Array.isArray(data.swappedIds))
+      state.swappedIds = [...new Set([...state.swappedIds,
+        ...data.swappedIds.filter((id) => ROUTES.some((r) => r.id === id))])];
+    if (data.savedMeta && typeof data.savedMeta === "object")
+      state.savedMeta = { ...state.savedMeta, ...data.savedMeta };
+    saveSettings(); render();
+    showNotice(STR[state.lang].imported(valid.length));
+  } catch (err) {
+    showNotice(STR[state.lang].importFail);
+  }
+});
 $("copy-btn").addEventListener("click", async () => {
   const t = STR[state.lang];
   try {
@@ -1856,7 +2368,7 @@ $("copy-btn").addEventListener("click", async () => {
     let ok = false;
     try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
     ta.remove();
-    showNotice(ok ? t.copied : t.copyFailed);
+    if (ok) showNotice(t.copied); else showCopyFallback(savedListText());
   }
 });
 $("download-btn").addEventListener("click", () => {
@@ -1871,6 +2383,8 @@ $("download-btn").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 });
 
+loadSettings();
+keepMountainIfValid();
 render();
 
 /* Font size control: small / medium / large, remembered in localStorage. */
@@ -1906,3 +2420,11 @@ render();
   document.body.appendChild(control);
   apply(saved);
 })();
+
+
+/* PWA (GitHub version): installable + offline catalogue cache. */
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
