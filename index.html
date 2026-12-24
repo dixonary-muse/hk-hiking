@@ -2,21 +2,27 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' blob: https://data.weather.gov.hk; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="香港行山路線建議：253 座山峰同地點、254 條路線，中英文介面，按時間、地區、山峰、難度、來回／單程同廁所篩選，每條都有起點、途經、終點同 Google Maps 步行路線。Hong Kong hiking route suggestions with bilingual filters and Google Maps walking routes." />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#173d2c" />
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>香港行山路線建議（公開版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="preload" href="assets/style.css?v=20261222c" as="style" />
-<link rel="stylesheet" href="assets/style.css?v=20261222c" />
-<link rel="preload" href="assets/app.js?v=20261222c" as="script" />
+<link rel="preload" href="assets/style.css?v=20261224a" as="style" />
+<link rel="stylesheet" href="assets/style.css?v=20261224a" />
+<link rel="preload" href="assets/app.js?v=20261224a" as="script" />
 <link rel="preload" href="assets/images/dragons-back.jpg" as="image" fetchpriority="high" />
-<script src="assets/app.js?v=20261222c" defer></script>
+<script src="assets/app.js?v=20261224a" defer></script>
 </head>
 <body>
 <header class="hero">
@@ -25,9 +31,12 @@
   <div class="wrap inner">
     <div class="top">
       <p class="brand" id="brand">香港行山路線建議</p>
+      <div class="hero-actions">
+      <button type="button" class="help-btn" id="help-btn">使用說明</button>
       <div class="lang-toggle" role="group" id="lang-group" aria-label="語言 / Language">
         <button type="button" id="lang-zh" aria-pressed="true">中文</button>
         <button type="button" id="lang-en" aria-pressed="false">English</button>
+      </div>
       </div>
     </div>
     <h1 class="font-display" id="hero-title"></h1>
@@ -36,7 +45,33 @@
 </header>
 
 <main class="wrap">
+  <section class="today" id="today-panel" aria-label="今日天氣同季節推介">
+    <div class="today-grid">
+      <div>
+        <h2 class="font-display" id="weather-title"></h2>
+        <p id="weather-body" class="today-body"></p>
+        <p id="weather-meta" class="note"></p>
+      </div>
+      <div>
+        <h2 class="font-display" id="seasonal-title"></h2>
+        <div id="seasonal-body" class="today-body"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="filters" id="filters" aria-label="篩選條件">
+    <div class="fgrid search-sort">
+      <div>
+        <label class="flabel" for="peak-search" id="label-search"></label>
+        <input type="search" id="peak-search" list="peak-list" autocomplete="off" />
+        <datalist id="peak-list"></datalist>
+      </div>
+      <div>
+        <label class="flabel" for="sort" id="label-sort"></label>
+        <select id="sort"></select>
+      </div>
+    </div>
+    <p class="note" id="settings-note"></p>
     <div class="fgrid">
       <div>
         <label class="flabel" for="min-time" id="label-min"></label>
@@ -83,13 +118,24 @@
   <p class="notice" id="notice" role="alert" hidden></p>
   <div class="cards" id="cards"></div>
 
+  <section class="saved compare" id="compare-section" aria-label="比較路線" hidden>
+    <div class="results-head">
+      <h2 class="font-display" id="compare-title"></h2>
+      <button type="button" class="btn" id="compare-clear"></button>
+    </div>
+    <div id="compare-body" class="compare-wrap"></div>
+  </section>
+
   <section class="saved" id="saved-section" aria-label="我儲存嘅路線">
     <h2 class="font-display" id="saved-title"></h2>
     <p class="note" id="saved-note"></p>
     <div id="saved-body"></div>
-    <div class="export-row" id="export-row" hidden>
+    <div class="export-row" id="export-row">
       <button type="button" class="btn" id="copy-btn"></button>
       <button type="button" class="btn" id="download-btn"></button>
+      <button type="button" class="btn" id="export-json-btn"></button>
+      <button type="button" class="btn" id="import-json-btn"></button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden />
     </div>
   </section>
 
@@ -99,6 +145,22 @@
   </footer>
 </main>
 
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <div class="help-head">
+    <h2 class="font-display" id="help-title"></h2>
+    <button type="button" class="btn" id="help-close"></button>
+  </div>
+  <div id="help-body"></div>
+</dialog>
+
+<dialog id="copy-dialog" aria-labelledby="copy-title">
+  <div class="help-head">
+    <h2 class="font-display" id="copy-title"></h2>
+    <button type="button" class="btn" id="copy-close"></button>
+  </div>
+  <p class="note" id="copy-hint"></p>
+  <textarea id="copy-text" rows="10" readonly></textarea>
+</dialog>
 
 </body>
 </html>
