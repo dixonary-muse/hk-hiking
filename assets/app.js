@@ -1025,7 +1025,9 @@ const PEAK_ROUTES = PEAKS.map(
     ],
     i,
   ) => {
-    const ascentM = Math.max(0, heightM - startElevM);
+    // Round-trip climb: when the trailhead sits higher than the summit
+    // (e.g. Tai Mo Shan Road starts), the climb is on the way back.
+    const ascentM = Math.abs(heightM - startElevM);
     const durationMin = Math.max(
       15,
       Math.round((routedDistKm * 15 + ascentM / 10) / 5) * 5,
