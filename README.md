@@ -15,7 +15,7 @@ A Hong Kong hiking route app covering 253 peaks/places and 254 routes. No instal
 - **今日天氣**（香港天文台開放數據，標明更新時間）同**季節推介**（紅葉、春花等）
 - 路線可以**儲存、最愛置頂、加備註、匯出／匯入 JSON**；設定同清單記喺呢部裝置瀏覽器
 - 最多 **3 條路線並排比較**；每張卡可以**分享／複製中英文摘要**同**下載 GPX**（只含起點／途經／終點，唔係完整軌跡）
-- **使用說明**、**中英文介面**切換、**字體大小**小／中／大，選擇會記住
+- **使用說明**、**中英文介面**切換、**字體大小**小／中／大，語言同字體選擇會記住並同其他 Dixonary GitHub 小工具共用
 - **PWA**：可安裝到主畫面，路線目錄離線可用（天氣需要網絡，唔會顯示過期天氣）
 
 - Filter by **hiking time** (min/max), **region**, **peak**, **difficulty** (easy / moderate / hard), **round-trip or one-way**, **toilets** and **number of suggestions**, with shuffle
@@ -25,7 +25,7 @@ A Hong Kong hiking route app covering 253 peaks/places and 254 routes. No instal
 - **Today's weather** (Hong Kong Observatory open data, update time shown) and **seasonal highlights** (red leaves, spring flowers, …)
 - **Save routes with favourites pinned first, notes, and JSON export/import**; settings and the saved list are remembered in this device's browser
 - **Compare up to 3 routes** side by side; **share/copy a bilingual summary** and **download a GPX** (start / via / finish points only, not a full track)
-- **Help guide**, **Chinese / English** toggle, **font size** small / medium / large, remembered
+- **Help guide**, **Chinese / English** toggle, **font size** small / medium / large; language and font-size choices are remembered and shared with the other Dixonary GitHub mini apps
 - **PWA**: installable to the home screen, route catalogue works offline (weather needs a connection and is never shown stale)
 
 ## 備註 · Notes

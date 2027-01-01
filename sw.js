@@ -3,13 +3,13 @@
    inside app.js) so the installed PWA opens offline on the trail.
    Cross-origin requests (HKO weather, Google Fonts) are network-only
    so weather is never served stale. */
-var CACHE = "hk-hiking-v20261230a";
+var CACHE = "hk-hiking-v20270101a";
 var SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./assets/style.css?v=20261230a",
-  "./assets/app.js?v=20261230a",
+  "./assets/style.css?v=20270101a",
+  "./assets/app.js?v=20270101a",
   "./assets/favicon.svg",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
