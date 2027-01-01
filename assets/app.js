@@ -1312,7 +1312,7 @@ Object.assign(STR.zh, {
   sort: "排序", sortRec: "推介排序", sortTimeAsc: "行山需時（短至長）",
   sortTimeDesc: "行山需時（長至短）", sortDist: "距離（短至長）",
   sortDiff: "難度（易至難）", sortHeight: "山峰高度（高至低）",
-  settingsNote: "設定（語言、字體、篩選、排序）同儲存清單會記喺呢部裝置嘅瀏覽器，唔會上傳。",
+  settingsNote: "設定（篩選、排序）同儲存清單會記喺呢部裝置嘅瀏覽器，唔會上傳；語言同字體選擇會同其他 Dixonary GitHub 小工具共用。",
   weatherTitle: "今日天氣", seasonalTitle: "季節推介",
   weatherLoading: "載入天文台天氣中…",
   weatherFail: "而家載入唔到天文台天氣，請撳下面連結去天文台查看，出發前務必查警告。",
@@ -1358,7 +1358,7 @@ Object.assign(STR.en, {
   sort: "Sort by", sortRec: "Recommended", sortTimeAsc: "Hiking time (shortest first)",
   sortTimeDesc: "Hiking time (longest first)", sortDist: "Distance (shortest first)",
   sortDiff: "Difficulty (easiest first)", sortHeight: "Peak height (highest first)",
-  settingsNote: "Settings (language, font size, filters, sort) and your saved list are remembered in this device's browser only — nothing is uploaded.",
+  settingsNote: "Settings (filters, sort) and your saved list are remembered in this device's browser only — nothing is uploaded. Language and font-size choices are shared with the other Dixonary GitHub mini apps.",
   weatherTitle: "Today's weather", seasonalTitle: "Seasonal highlights",
   weatherLoading: "Loading Hong Kong Observatory weather…",
   weatherFail: "Couldn't load Observatory weather right now — use the link below and always check warnings before you go.",
@@ -1570,9 +1570,11 @@ const SETTINGS_KEY = "hk-hiking-settings-v1";
 function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return;
-    const d = JSON.parse(raw);
-    if (d.lang === "zh" || d.lang === "en") state.lang = d.lang;
+    const d = raw ? JSON.parse(raw) : {};
+    const sharedLang = localStorage.getItem("dixonary-lang");
+    if (sharedLang === "zh" || sharedLang === "en") state.lang = sharedLang;
+    else if (d.lang === "zh" || d.lang === "en") state.lang = d.lang;
+    localStorage.setItem("dixonary-lang", state.lang);
     for (const k of ["minMin","maxMin","count"]) if (Number.isFinite(d[k])) state[k] = d[k];
     for (const k of ["region","mountain","roundTrip","difficulty","sort","search"])
       if (typeof d[k] === "string") state[k] = d[k];
@@ -1585,6 +1587,7 @@ function loadSettings() {
 }
 function saveSettings() {
   try {
+    localStorage.setItem("dixonary-lang", state.lang);
     localStorage.setItem(SETTINGS_KEY, JSON.stringify({
       lang: state.lang, minMin: state.minMin, maxMin: state.maxMin,
       region: state.region, mountain: state.mountain, count: state.count,
@@ -2401,7 +2404,11 @@ render();
     return size;
   }
   var saved=null;
-  try{ saved=localStorage.getItem(KEY); }catch(e){}
+  try{
+    var shared={s:"small",m:"medium",l:"large"}[localStorage.getItem("dixonary-font-size")];
+    saved=shared || localStorage.getItem(KEY) || "medium";
+    localStorage.setItem("dixonary-font-size",{small:"s",medium:"m",large:"l"}[saved] || "m");
+  }catch(e){}
   var control=document.createElement("div");
   control.className="font-size-control";
   control.setAttribute("role","group");
@@ -2415,7 +2422,10 @@ render();
     b.setAttribute("aria-label","字體"+item[1]+" Font size "+item[2].toLowerCase());
     b.addEventListener("click",function(){
       apply(item[0]);
-      try{ localStorage.setItem(KEY,item[0]); }catch(e){}
+      try{
+        localStorage.setItem("dixonary-font-size",{small:"s",medium:"m",large:"l"}[item[0]]);
+        localStorage.setItem(KEY,item[0]);
+      }catch(e){}
     });
     control.appendChild(b);
   });
